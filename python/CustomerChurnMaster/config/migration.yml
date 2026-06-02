@@ -1,0 +1,30 @@
+platform: local
+migration_version: v3
+paths:
+  paths_auto_1:
+    key: paths.auto.1
+    default: dbfs:/data/customer_profiles.json
+  paths_auto_2:
+    key: paths.auto.2
+    default: dbfs:/mnt/lake/churn_summary
+secrets: {}
+widgets:
+  region:
+    key: region
+    env: REGION
+    default: ALL
+  multiplier:
+    key: multiplier
+    env: MULTIPLIER
+    default: '1.2'
+  min_churn_score:
+    key: min_churn_score
+    env: MIN_CHURN_SCORE
+    default: '0.55'
+environments:
+  local:
+    paths.auto.1: file:///data/customer_profiles.json
+    paths.auto.2: file:///mnt/lake/churn_summary
+dbfs_to_key:
+  dbfs:/data/customer_profiles.json: paths.auto.1
+  dbfs:/mnt/lake/churn_summary: paths.auto.2
