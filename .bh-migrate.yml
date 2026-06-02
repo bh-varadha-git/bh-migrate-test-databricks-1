@@ -1,0 +1,20 @@
+include:
+  - "src/notebooks/**/*.ipynb"
+  - "build.sbt"
+exclude:
+  - "**/legacy/**"
+
+validation:
+  data_dir: data
+  widget_defaults:
+    region: ALL
+    multiplier: "1.2"
+    min_churn_score: "0.55"
+  scala_sbt_project:
+    mode: snapshot
+
+quality:
+  lint:
+    auto_fix: true
+  build:
+    mode: compile
