@@ -1,0 +1,113 @@
+platform: local
+migration_version: v3
+paths:
+  sales_input:
+    key: sales.input
+    default: dbfs:/data/sales.csv
+  sales_staging:
+    key: sales.staging
+    default: dbfs:/staging/sales
+  sales_delta:
+    key: sales.delta
+    default: dbfs:/out/sales
+  sales_metrics:
+    key: sales.metrics
+    default: dbfs:/out/sales_metrics
+  products_csv:
+    key: products.csv
+    default: dbfs:/data/products.csv
+  enriched_sales:
+    key: sales.enriched
+    default: dbfs:/out/enriched_sales
+  paths_auto_1:
+    key: paths.auto.1
+    default: dbfs:/data/customer_profiles.json
+  paths_auto_2:
+    key: paths.auto.2
+    default: dbfs:/data/usage_metrics.csv
+  paths_auto_3:
+    key: paths.auto.3
+    default: dbfs:/data/subscription_info.parquet
+  paths_auto_4:
+    key: paths.auto.4
+    default: dbfs:/mnt/lake/high_risk_alerts
+  paths_auto_5:
+    key: paths.auto.5
+    default: dbfs:/mnt/lake/regional_summary.json
+  paths_auto_6:
+    key: paths.auto.6
+    default: dbfs:/mnt/lake/retention_profiles
+secrets:
+  pipeline_threshold:
+    key: pipeline.threshold
+    env: PIPELINE_THRESHOLD
+    databricks_scope: pipeline/threshold
+  retention_scope_external_api_token:
+    key: retention_scope.external_api_token
+    env: RETENTION_SCOPE_EXTERNAL_API_TOKEN
+    databricks_scope: retention_scope
+  retention_scope_sql_password:
+    key: retention_scope.sql_password
+    env: RETENTION_SCOPE_SQL_PASSWORD
+    databricks_scope: retention_scope
+widgets:
+  run_mode:
+    key: run_mode
+    env: RUN_MODE
+    default: full
+  region:
+    key: region
+    env: REGION
+    default: ALL
+  min_orders:
+    key: min_orders
+    env: MIN_ORDERS
+    default: '0'
+environments:
+  databricks:
+    sales.input: dbfs:/data/sales.csv
+    sales.staging: dbfs:/staging/sales
+    sales.delta: dbfs:/out/sales
+    sales.metrics: dbfs:/out/sales_metrics
+    products.csv: dbfs:/data/products.csv
+    sales.enriched: dbfs:/out/enriched_sales
+  emr:
+    sales.input: s3://bucket/data/sales.csv
+    sales.staging: s3://bucket/staging/sales
+    sales.delta: s3://bucket/out/sales
+    sales.metrics: s3://bucket/out/sales_metrics
+    products.csv: s3://bucket/data/products.csv
+    sales.enriched: s3://bucket/out/enriched_sales
+  gcp:
+    sales.input: gs://bucket/data/sales.csv
+    sales.staging: gs://bucket/staging/sales
+    sales.delta: gs://bucket/out/sales
+    sales.metrics: gs://bucket/out/sales_metrics
+    products.csv: gs://bucket/data/products.csv
+    sales.enriched: gs://bucket/out/enriched_sales
+  local:
+    sales.input: file:///data/sales.csv
+    sales.staging: file:///staging/sales
+    sales.delta: file:///out/sales
+    sales.metrics: file:///out/sales_metrics
+    products.csv: file:///data/products.csv
+    sales.enriched: file:///out/enriched_sales
+    paths.auto.1: file:///data/customer_profiles.json
+    paths.auto.2: file:///data/usage_metrics.csv
+    paths.auto.3: file:///data/subscription_info.parquet
+    paths.auto.4: file:///mnt/lake/high_risk_alerts
+    paths.auto.5: file:///mnt/lake/regional_summary.json
+    paths.auto.6: file:///mnt/lake/retention_profiles
+dbfs_to_key:
+  dbfs:/data/sales.csv: sales.input
+  dbfs:/staging/sales: sales.staging
+  dbfs:/out/sales: sales.delta
+  dbfs:/out/sales_metrics: sales.metrics
+  dbfs:/data/products.csv: products.csv
+  dbfs:/out/enriched_sales: sales.enriched
+  dbfs:/data/customer_profiles.json: paths.auto.1
+  dbfs:/data/usage_metrics.csv: paths.auto.2
+  dbfs:/data/subscription_info.parquet: paths.auto.3
+  dbfs:/mnt/lake/high_risk_alerts: paths.auto.4
+  dbfs:/mnt/lake/regional_summary.json: paths.auto.5
+  dbfs:/mnt/lake/retention_profiles: paths.auto.6
