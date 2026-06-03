@@ -1,13 +1,15 @@
 package com.enterprise.retention.traits
+import lib.migrate.MigrationConfig
 
 trait RetentionRules {
+  protected lazy val config: MigrationConfig = MigrationConfig.load()
   def getMultiplier(): Double = {
     // Nested widget retrieval inside trait
-    dbutils.widgets.get("multiplier").toDouble
+    config.widgets.get("multiplier").toDouble
   }
 
   def getMinChurnScore(): Double = {
     // Nested widget retrieval inside trait
-    dbutils.widgets.get("min_churn_score").toDouble
+    config.widgets.get("min_churn_score").toDouble
   }
 }
