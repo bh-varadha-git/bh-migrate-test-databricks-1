@@ -1,4 +1,5 @@
 package com.enterprise.retention.driver
+import lib.migrate.MigrationConfig
 
 import org.apache.spark.sql.SparkSession
 import io.delta.tables.DeltaTable
@@ -9,19 +10,20 @@ import org.apache.spark.sql.functions._
 
 object RetentionDriver extends RetentionRules {
   def main(args: Array[String]): Unit = {
-    val spark = SparkSession.builder()
+    val config = MigrationConfig.load()
+    val spark = SparkSession.builder().config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension").config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
       .appName("RetentionDriver")
       .getOrCreate()
     import spark.implicits._
 
-    val region = dbutils.widgets.get("region")
+    val region = config.widgets.get("region")
     val mult = getMultiplier()
     val minScore = getMinChurnScore()
-    val jdbcPassword = dbutils.secrets.get("retention_scope", "sql_password")
+    val jdbcPassword = config.secrets.get("retention_scope.sql_password")
 
     // Read profile and metrics datasets using typed case classes
-    val profiles = spark.read.json("dbfs:/data/customer_profiles.json").as[CustomerProfile]
-    val metrics = spark.read.option("header", "true").csv("dbfs:/data/usage_metrics.csv").as[UsageMetrics]
+    val profiles = spark.read.json(config.path("paths.auto.1")).as[CustomerProfile]
+    val metrics = spark.read.option("header", "true").option("inferSchema", "true").csv(config.path("paths.auto.2")).as[UsageMetrics]
 
     val joined = profiles.join(metrics, "customerId")
     
@@ -38,10 +40,10 @@ object RetentionDriver extends RetentionRules {
     ).as[ChurnResult]
 
     // Complex Delta Table MERGE operation
-    val deltaPath = "dbfs:/mnt/lake/retention_profiles"
+    val deltaPath = config.path("paths.auto.6")
     val deltaTable = DeltaTable.forPath(spark, deltaPath)
     deltaTable.as("target")
-      .merge(churned.as("source"), "target.customerId = source.customerId")
+      .merge(churned.toDF.as("source"), "target.customerId = source.customerId")
       .whenMatched()
       .updateAll()
       .whenNotMatched()
