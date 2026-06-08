@@ -1,0 +1,47 @@
+platform: local
+migration_version: v3
+paths:
+  paths_auto_1:
+    key: paths.auto.1
+    default: dbfs:/data/customer_profiles.json
+  paths_auto_2:
+    key: paths.auto.2
+    default: dbfs:/data/usage_metrics.csv
+  paths_auto_3:
+    key: paths.auto.3
+    default: dbfs:/mnt/analytics/usage_summary
+  paths_auto_4:
+    key: paths.auto.4
+    default: dbfs:/mnt/lake/analytics_gold
+secrets: {}
+widgets:
+  region:
+    key: region
+    env: REGION
+    default: ALL
+  multiplier:
+    key: multiplier
+    env: MULTIPLIER
+    default: '1.2'
+  min_churn_score:
+    key: min_churn_score
+    env: MIN_CHURN_SCORE
+    default: '0.55'
+environments:
+  local:
+    paths.auto.1: file:///data/customer_profiles.json
+    paths.auto.2: file:///data/usage_metrics.csv
+    paths.auto.3: file:///mnt/analytics/usage_summary
+    paths.auto.4: file:///mnt/lake/analytics_gold
+dbfs_to_key:
+  dbfs:/data/customer_profiles.json: paths.auto.1
+  dbfs:/data/usage_metrics.csv: paths.auto.2
+  dbfs:/mnt/analytics/usage_summary: paths.auto.3
+  dbfs:/mnt/lake/analytics_gold: paths.auto.4
+unity_catalog:
+  catalog: poc_catalog
+  workspace_url: ''
+  token_env: DATABRICKS_TOKEN
+  default_schema: poc_schema
+  unity_catalog_spark_version: 0.4.1
+tables: {}
