@@ -1,4 +1,5 @@
 package com.enterprise.retention.driver
+import lib.migrate.MigrationConfig
 
 import org.apache.spark.sql.SparkSession
 import org.apache.spark.sql.expressions.Window
@@ -8,25 +9,26 @@ import com.enterprise.retention.model.{CustomerProfile, UsageMetrics}
 
 object ExtendedAnalytics extends RetentionRules {
   def main(args: Array[String]): Unit = {
-    val spark = SparkSession.builder()
+    val config = MigrationConfig.load()
+    val spark = SparkSession.builder().config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension").config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
       .appName("ExtendedAnalytics")
       .getOrCreate()
     import spark.implicits._
 
     // Get Databricks widgets and secrets for enterprise integration
-    val runMode = dbutils.widgets.get("run_mode")
+    val runMode = config.widgets.get("run_mode")
     val mult = getMultiplier()
     val minChurn = getMinChurnScore()
-    val apiToken = dbutils.secrets.get("retention_scope", "external_api_token")
+    val apiToken = config.secrets.get("retention_scope.external_api_token")
 
     // Input 1: Profiles
-    val profiles = spark.read.json("dbfs:/data/customer_profiles.json").as[CustomerProfile]
+    val profiles = spark.read.json(config.path("paths.auto.1")).as[CustomerProfile]
     
     // Input 2: Metrics
-    val metrics = spark.read.option("header", "true").csv("dbfs:/data/usage_metrics.csv").as[UsageMetrics]
+    val metrics = spark.read.option("header", "true").option("inferSchema", "true").csv(config.path("paths.auto.2")).as[UsageMetrics]
     
     // Input 3: Subscriptions (Parquet input)
-    val subs = spark.read.parquet("dbfs:/data/subscription_info.parquet")
+    val subs = spark.read.parquet(config.path("paths.auto.4"))
 
     // Join and cache to mimic enterprise optimization practices
     val baseData = profiles
@@ -45,7 +47,7 @@ object ExtendedAnalytics extends RetentionRules {
       .select($"customerId", $"name", $"region", $"supportTickets", $"dataUsageGb")
 
     // Output 1: Multiple outputs target 1 (Parquet)
-    highRiskAlerts.write.mode("overwrite").parquet("dbfs:/mnt/lake/high_risk_alerts")
+    highRiskAlerts.write.mode("overwrite").parquet(config.path("paths.auto.5"))
 
     // Perform regional aggregation and write out second output
     val regionalSummary = rankedData
@@ -57,7 +59,7 @@ object ExtendedAnalytics extends RetentionRules {
       )
 
     // Output 2: Multiple outputs target 2 (JSON)
-    regionalSummary.write.mode("overwrite").json("dbfs:/mnt/lake/regional_summary.json")
+    regionalSummary.write.mode("overwrite").json(config.path("paths.auto.6"))
 
     spark.stop()
   }
