@@ -1,0 +1,3 @@
+{"customerId": "C001", "name": "Varad", "email": "varad@enterprise.com", "region": "US", "active": true}
+{"customerId": "C002", "name": "Alice", "email": "alice@enterprise.com", "region": "EU", "active": true}
+{"customerId": "C003", "name": "Bob", "email": "bob@enterprise.com", "region": "AP", "active": false}
